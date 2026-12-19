@@ -1,5 +1,131 @@
-{% extends "base.html" %}{% block content %}<div class="admin-top"><div><span class="eyebrow">CONTROL PANEL</span><h1>Admin dashboard</h1><p>Manage the public website content.</p></div><a class="button secondary" href="/admin/logout">Log out</a></div>
-<section class="admin-box"><h2>Shop information</h2><form method="post" action="/admin/settings" class="form-grid">{% for k,label in [('shop_name','Shop name'),('owner','Owner'),('phone','Phone'),('address','Address'),('about','About text')] %}<label>{{label}}<input name="{{k}}" value="{{s[k]}}"></label>{% endfor %}<button class="button">Save shop details</button></form></section>
-<section class="admin-box"><h2>Add catalogue entry</h2><p class="muted">Use this catalogue for general, non-hazardous farm supplies. This starter does not support online sale or ordering of pesticides or weedicides.</p><form method="post" action="/admin/product" enctype="multipart/form-data" class="form-grid"><label>Product name<input name="name" required></label><label>Display price / price note<input name="price" placeholder="Optional"></label><label class="wide">Description<textarea name="description"></textarea></label><label>Product photo<input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label><button class="button">Add catalogue entry</button></form><div class="manage-list">{% for p in products %}<div>{% if p.image %}<img src="{{ url_for('uploaded_file', filename=p.image) }}" alt="{{p.name}}" style="width:72px;height:56px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:10px">{% endif %}<b>{{p.name}}</b> · {{p.price}}<form method="post" action="/admin/product/{{p.id}}/delete"><button class="small danger">Delete</button></form></div>{% endfor %}</div></section>
-<section class="admin-box"><h2>Shop photo gallery</h2><form method="post" action="/admin/photo" enctype="multipart/form-data" class="form-grid"><label>Photo caption<input name="caption" placeholder="e.g. Shop front"></label><label>Choose photo<input type="file" name="image" required accept="image/png,image/jpeg,image/webp"></label><button class="button">Upload shop photo</button></form><div class="manage-list">{% for p in photos %}<div><img src="{{ url_for('uploaded_file', filename=p.image) }}" alt="{{p.caption or 'Shop photo'}}" style="width:72px;height:56px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:10px"><span>{{p.caption or 'Shop photo'}}</span><form method="post" action="/admin/photo/{{p.id}}/delete"><button class="small danger">Delete</button></form></div>{% endfor %}</div></section>
-<section class="admin-box"><h2>Change admin password</h2><form method="post" action="/admin/password" class="form-grid"><label>Current password<input type="password" name="old_password" required></label><label>New password (10+ characters)<input type="password" name="new_password" minlength="10" required></label><button class="button">Change password</button></form></section>{% endblock %}
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="admin-top">
+    <div>
+        <span class="eyebrow">CONTROL PANEL</span>
+        <h1>Admin dashboard</h1>
+        <p>Manage the public website content.</p>
+    </div>
+    <a class="button secondary" href="/admin/logout">Log out</a>
+</div>
+
+<section class="admin-box">
+    <h2>Shop information</h2>
+    <form method="post" action="/admin/settings" class="form-grid">
+        {% for k,label in [('shop_name','Shop name'),('owner','Owner'),('phone','Phone'),('address','Address'),('about','About text')] %}
+        <label>
+            {{ label }}
+            <input name="{{ k }}" value="{{ s[k] }}">
+        </label>
+        {% endfor %}
+        <button class="button">Save shop details</button>
+    </form>
+</section>
+
+<section class="admin-box">
+    <h2>Add catalogue entry</h2>
+    <p class="muted">
+        Use this catalogue for general, non-hazardous farm supplies.
+        This starter does not support online sale or ordering of pesticides or weedicides.
+    </p>
+
+    <form method="post" action="/admin/product" enctype="multipart/form-data" class="form-grid">
+        <label>
+            Product name
+            <input name="name" required>
+        </label>
+
+        <label>
+            Display price / price note
+            <input name="price" placeholder="Optional">
+        </label>
+
+        <label class="wide">
+            Description
+            <textarea name="description"></textarea>
+        </label>
+
+        <label>
+            Product photo
+            <input type="file" name="image" accept="image/png,image/jpeg,image/webp">
+        </label>
+
+        <button class="button">Add catalogue entry</button>
+    </form>
+
+    <div class="manage-list">
+        {% for p in products %}
+        <div>
+            {% if p.image %}
+            <img src="/uploads/{{ p.image }}"
+                 alt="{{ p.name }}"
+                 loading="lazy"
+                 style="width:72px;height:56px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:10px">
+            {% endif %}
+
+            <b>{{ p.name }}</b> · {{ p.price }}
+
+            <form method="post" action="/admin/product/{{ p.id }}/delete">
+                <button class="small danger">Delete</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="admin-box">
+    <h2>Shop photo gallery</h2>
+
+    <form method="post" action="/admin/photo" enctype="multipart/form-data" class="form-grid">
+        <label>
+            Photo caption
+            <input name="caption" placeholder="e.g. Shop front">
+        </label>
+
+        <label>
+            Choose photo
+            <input type="file" name="image" required accept="image/png,image/jpeg,image/webp">
+        </label>
+
+        <button class="button">Upload shop photo</button>
+    </form>
+
+    <div class="manage-list">
+        {% for p in photos %}
+        <div>
+            <img src="/uploads/{{ p.image }}"
+                 alt="{{ p.caption or 'Shop photo' }}"
+                 loading="lazy"
+                 style="width:72px;height:56px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:10px">
+
+            <span>{{ p.caption or 'Shop photo' }}</span>
+
+            <form method="post" action="/admin/photo/{{ p.id }}/delete">
+                <button class="small danger">Delete</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="admin-box">
+    <h2>Change admin password</h2>
+
+    <form method="post" action="/admin/password" class="form-grid">
+        <label>
+            Current password
+            <input type="password" name="old_password" required>
+        </label>
+
+        <label>
+            New password (10+ characters)
+            <input type="password" name="new_password" minlength="10" required>
+        </label>
+
+        <button class="button">Change password</button>
+    </form>
+</section>
+
+{% endblock %}
