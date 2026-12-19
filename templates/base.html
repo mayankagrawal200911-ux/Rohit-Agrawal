@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ s.shop_name }} | Devbhog</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
+<body><header><a class="brand" href="/"><span class="leaf">✿</span><span>{{ s.shop_name }}<small>आपका अपना कृषि सेवा केंद्र</small></span></a><nav><a href="/">Home / मुख्य पृष्ठ</a><a href="/admin/login">Admin</a></nav></header>
+<main>{% with messages=get_flashed_messages() %}{% if messages %}<div class="notice">{% for m in messages %}{{m}}{% endfor %}</div>{% endif %}{% endwith %}{% block content %}{% endblock %}</main>
+<footer><b>{{ s.shop_name }}</b> · {{ s.address }} · {{ s.phone }}<br>Website starter · Admin-managed content</footer></body></html>
